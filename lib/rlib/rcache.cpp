@@ -3,6 +3,7 @@
 #include <common/xxhash.h>
 #include <zstd.h>
 
+#include <atomic>
 #include <charconv>
 
 #include "buffer.hpp"
