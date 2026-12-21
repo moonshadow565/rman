@@ -222,6 +222,7 @@ Optional arguments:
 -v --version     	prints version information and exits [default: false]
 --no-progress    	Do not print progress. [default: false]
 --strip-chunks   	[default: false]
+--unstrip        	Restore stripped chunk lists from --cache bundle. [default: false]
 --cache          	Cache file path. [default: ""]
 --cache-newonly  	Force create new part regardless of size. [default: false]
 --cache-buffer   	Size for cache buffer in megabytes [1, 4096] [default: 32]

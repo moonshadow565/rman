@@ -56,7 +56,7 @@ namespace JS {
     };
 
     template <>
-    struct TypeHandler<HashType> : TypeHandlerEnum<HashType, 0, 3> {};
+    struct TypeHandler<HashType> : TypeHandlerEnum<HashType, 0, 4> {};
 
     template <>
     struct TypeHandler<FileID> : TypeHandlerHex<FileID> {};

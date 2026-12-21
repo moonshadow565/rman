@@ -20,6 +20,7 @@ struct Main {
         RFile::Match match = {};
         bool strip_chunks = 0;
         bool with_prefix = {};
+        bool unstrip = {};
     } cli = {};
     std::unique_ptr<RCache> cache = {};
 
@@ -31,6 +32,7 @@ struct Main {
 
         program.add_argument("--no-progress").help("Do not print progress.").default_value(false).implicit_value(true);
         program.add_argument("--strip-chunks").default_value(false).implicit_value(true);
+        program.add_argument("--unstrip").help("Restore stripped chunk lists from --cache bundle.").default_value(false).implicit_value(true);
         program.add_argument("--with-prefix")
             .help("Prefix file paths with manifest name")
             .default_value(false)
@@ -92,6 +94,13 @@ struct Main {
 
         cli.strip_chunks = program.get<bool>("--strip-chunks");
         cli.with_prefix = program.get<bool>("--with-prefix");
+        cli.unstrip = program.get<bool>("--unstrip");
+        if (cli.unstrip && cli.strip_chunks) {
+            throw std::runtime_error("--strip-chunks and --unstrip are mutually exclusive");
+        }
+        if (cli.unstrip && cli.cache.path.empty()) {
+            throw std::runtime_error("--unstrip requires --cache");
+        }
 
         cli.match.langs = program.get<std::optional<std::regex>>("--filter-lang");
         cli.match.path = program.get<std::optional<std::regex>>("--filter-path");
@@ -126,6 +135,17 @@ struct Main {
     }
 
     void process_file(RFile& rfile) {
+        if (cli.unstrip && !rfile.chunks && rfile.size) {
+            rlib_trace("path: %s, fid: %016llx", rfile.path.c_str(), (unsigned long long)rfile.fileId);
+            auto chunks = cache->get_chunks(rfile.fileId);
+            rlib_assert(!chunks.empty());
+            auto total = std::uint64_t{};
+            for (auto const& chunk : chunks) {
+                total += chunk.uncompressed_size;
+            }
+            rlib_assert(total == rfile.size);
+            rfile.chunks = std::move(chunks);
+        }
         if (cache && rfile.chunks) {
             rfile.fileId = cache->add_chunks(*rfile.chunks);
         }
